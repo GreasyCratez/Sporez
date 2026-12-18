@@ -1,0 +1,18 @@
+{
+  "name": "Sporez",
+  "manufacturer": "GreasyCratez",
+  "version": "0.2.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Gp8C",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/sporez-arm32.so",
+  "file64": "VST/sporez-arm64.so",
+  "description": "Evolving polyphonic synthesizer with twelve branches, FM, dual filters and local WAV analysis.",
+  "author": "GreasyCratez",
+  "url": "https://greasy.wtf/cratez",
+  "license": "MIT"
+}

@@ -1,0 +1,18 @@
+Dewpoint @ 57 peak -15.26 dBFS RMS -26.69 dBFS tail 0.092357
+Low Orchard @ 57 peak -15.33 dBFS RMS -25.67 dBFS tail 0.000020
+Night Canopy @ 57 peak -17.52 dBFS RMS -26.56 dBFS tail 87.129406
+Oxide Bells @ 57 peak -13.24 dBFS RMS -24.00 dBFS tail 4.632229
+Glasswing @ 57 peak -14.08 dBFS RMS -26.18 dBFS tail 0.737153
+Velvet Reed @ 57 peak -14.86 dBFS RMS -25.71 dBFS tail 0.926161
+Tin Rain @ 57 peak -9.87 dBFS RMS -31.47 dBFS tail 0.000000
+Bare Seed @ 57 peak -15.25 dBFS RMS -21.11 dBFS tail 8.437966
+Bare Seed @ 69 peak -15.34 dBFS RMS -21.15 dBFS tail 8.356278
+Bare Seed @ 114 peak -15.11 dBFS RMS -20.91 dBFS tail 8.787029
+Release residual 0
+Dry branch difference 0.12333 RMS, replant residual 0.00033836 RMS
+Trace 219.2 Hz note 57 loss 3.48366 to 0.24371 in 22.9 ms
+PASS note timing, sustain, state, replant, routing, reference
+12 voices 44100 Hz mean 3.71% worst 128-frame block 0.161 ms
+12 voices 48000 Hz mean 4.31% worst 128-frame block 0.171 ms
+12 voices 96000 Hz mean 8.88% worst 128-frame block 0.299 ms
+PASS 6600 randomized blocks, 32-512 frames. Engine 509568 bytes, voice 656 bytes

@@ -1,0 +1,20 @@
+build/native/sporez.dll: 92 parameters, 8 programs
+  ok    open sequence reports nothing
+  ok    a pick within 2 s of open is not reported
+  ok    nothing is reported from inside effSetProgram
+        program 0: 92 of 92 parameters reported, 92 with the value now held, 2 block(s)
+  ok    every parameter is reported
+  ok    with the plugin's own values
+  ok    one display update
+  ok    all of it from inside processReplacing
+  ok    then it stops (the host's echo loops nowhere)
+  ok    nothing is reported from inside effSetProgram
+        last program: 92 of 92 parameters reported, 92 with the value now held, 2 block(s)
+  ok    every parameter is reported
+  ok    with the plugin's own values
+  ok    one display update
+  ok    all of it from inside processReplacing
+  ok    then it stops (the host's echo loops nowhere)
+  ok    a host write is not reported back
+  ok    a pick right after a state load is not reported
+PASS

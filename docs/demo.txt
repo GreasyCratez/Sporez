@@ -1,0 +1,5 @@
+Duration 42.4 Peak dB -1.1103461 RMS dB [-15.783633 -15.408112]
+Section 1 RMS dB -17.596191 stereo correlation 0.9161028994173233
+Section 2 RMS dB -14.406528 stereo correlation 0.9031869284060243
+Section 3 RMS dB -13.583512 stereo correlation 0.939720711068485
+Section 4 RMS dB -16.098545 stereo correlation 0.9295152732585077

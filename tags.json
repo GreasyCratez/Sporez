@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "sporez",
+  "kind": "instrument",
+  "style": "polysynth",
+  "family": "Synth",
+  "tags": ["fm", "polyphonic", "generative", "multi-filter", "reverb", "pads", "ambient", "experimental"],
+  "clap": ["instrument", "synthesizer", "stereo"],
+  "vst3": "Instrument|Synth"
+}
