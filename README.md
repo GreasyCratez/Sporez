@@ -1,5 +1,7 @@
 # GreasyCratez Sporez 0.2.0
 
+![Sporez](docs/screenshots/sporez.png)
+
 Standalone instrument • own skin • standard MIDI • 18 December 2026
 
 Play a seed, grow a few variations, and turn a favorite into the next seed. Eight starting sounds, a local WAV fitting experiment and six touch pages.
