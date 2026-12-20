@@ -1,7 +1,7 @@
 """One ordered contract: the parameter list (order and ids are permanent), which page each parameter is on, and
 src/Params.h for the engine. tools/make_skin.py imports it to draw the skin."""
 import json, pathlib
-VERSION='0.2.0'
+VERSION='0.3.0'
 root=pathlib.Path(__file__).resolve().parents[1]
 pages={}
 params=[]
@@ -54,6 +54,10 @@ for i in range(12): add('layer'+str(i+1),'Layer '+str(i+1),1,0,1,'','bool')
 page('LIVE')
 for i in range(12): add('viz'+str(i+1),'Sprout '+str(i+1),0,0,1,'')
 add('pulse','Pulse',0,0,1,'')
+# Momentary buttons on GROW (appended at the end; not on a Q-Link, not automatable).
+page('SEEDS')
+add('shuffle','Shuffle',0,0,1,'','bool')
+add('back','Back',0,0,1,'','bool')
 def generate():
     p=json.loads((root/'plugin.json').read_text())
     p.update(version=VERSION,url='https://greasy.wtf/cratez',description='Evolving polyphonic synthesizer with twelve branches, FM, dual filters and local WAV analysis.')

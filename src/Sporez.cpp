@@ -9,9 +9,15 @@
 // the seed. They are worked out once a block on the audio thread and reported to the host about 15 times a second,
 // at most six a time and only when a picture frame changes, never in the two seconds after a load. They are not
 // automatable, show no value text, and nothing in the sound reads them.
+//
+// Shuffle and Back (GROW page): Shuffle gives a new seed and nudges the sound genes of what is loaded, inside limits
+// that keep it audible and in tune. Back returns to the sound before the last Shuffle or Replant, up to 16 steps.
+// The steps live in a fixed ring in memory (7 KB, no allocation); a preset pick or reload empties it.
 #include "Trace.h"
 #include "Room.h"
+#include "sporez_bank.h"
 #include "gc_preset_report.h"
+#include <chrono>
 
 using namespace sp;
 class Sporez : public mpc::Plugin {
@@ -25,6 +31,11 @@ class Sporez : public mpc::Plugin {
     float sr = 44100;
     unsigned sequence = 0;
     int limit = 8, report = -1;
+    // Shuffle / Back (see the top of the file).
+    static constexpr int kSteps = 16;
+    Patch past[kSteps]{}, anchor{}; // anchor: the sound the first Shuffle started from
+    int pastTop = 0, pastCount = 0, program = 0;
+    unsigned dice = 1;
     // Live plant display (see the top of the file).
     static constexpr int kPlantFrames = 16, kPulseFrames = 12; // frames per film strip, as tools/art.py
     static constexpr int kLive = 13, kPerTick = 6;
@@ -36,7 +47,7 @@ class Sporez : public mpc::Plugin {
         i.vendor = "GreasyCratez";
         i.isInstrument = true;
         i.uniqueId = MPC_FOURCC('G', 'p', '8', 'C');
-        i.version = 200;
+        i.version = 300;
         i.numInputs = 0;
         i.numOutputs = 2;
         i.tailSamples = 441000;
@@ -110,11 +121,91 @@ class Sporez : public mpc::Plugin {
                            {ktilt, 8},
                            {ksustain, 100},
                            {kfilterEnv, 50}});
+        // Programs 9-108: the 0.3.0 factory bank (src/sporez_bank.h, written by tools/factory_bank.py).
+        for (const auto &program : factoryBank) {
+            Patch p = seed;
+            for (int j = 0; j < program.count; j++)
+                p[program.values[j].id] = program.values[j].value;
+            save(program.name, p);
+        }
         Trace fit;
         if (fit.load(tables, seed))
             save("Trace WAV", seed);
     }
+    void remember(const Patch &p) {
+        past[pastTop] = p;
+        pastTop = (pastTop + 1) % kSteps;
+        pastCount = std::min(pastCount + 1, kSteps);
+    }
+    float roll() { // -1 .. 1
+        dice ^= dice << 13;
+        dice ^= dice >> 17;
+        dice ^= dice << 5;
+        return signedUnit(dice);
+    }
+    void shuffle(Patch &p) {
+        if (!pastCount)
+            anchor = p;
+        remember(p);
+        for (int j = G0; j < G1; j++) {
+            float reach = 28, lo = 0, hi = 100; // how far one press moves it, and where it must stay
+            switch (j) {
+            case kcoarse: // pitch, tuning and the output stage stay put
+            case kratio:
+            case kclip:
+                continue;
+            case kpitchA:
+            case kpitchB: reach = 6, lo = 35, hi = 65; break;
+            case kbass:
+            case ktreble: reach = 8, lo = 35, hi = 65; break;
+            case knoiseA:
+            case knoiseB: reach = 14, hi = 45; break;
+            case kattack: reach = 20, hi = 70; break;
+            case ksustain: lo = 25; break;
+            case kfreq: reach = 22, lo = 32; break;
+            case kres:
+            case kdrive: reach = 20, hi = 65; break;
+            case kindex: reach = 16, hi = 55; break;
+            case kwet:
+            case ktail:
+            case kroom: reach = 18, hi = 85; break;
+            default: break;
+            }
+            // Limits never drag a preset that already sits outside them further than it is.
+            // The pull back to the anchor stops repeated presses drifting off into silence.
+            float x = lerp(p[j], anchor[j], .35f) + reach * roll();
+            p[j] = mpc::clamp(x, std::min(lo, p[j]), std::max(hi, p[j]));
+            set(j, p[j]);
+        }
+        p[kseed] = float(1 + int((roll() * .5f + .5f) * 9998));
+        p[kgrowth] = mpc::clamp(lerp(p[kgrowth], anchor[kgrowth], .35f) + 18 * roll(), 0.f, std::max(60.f, p[kgrowth]));
+        set(kseed, p[kseed]);
+        set(kgrowth, p[kgrowth]);
+        genome.update(p);
+        report = 1;
+    }
+    void back(Patch &p) {
+        if (!pastCount)
+            return;
+        pastTop = (pastTop + kSteps - 1) % kSteps;
+        pastCount--;
+        const Patch &old = past[pastTop];
+        auto restore = [&](int j) {
+            p[j] = old[j];
+            set(j, p[j]);
+        };
+        for (int j = G0; j < G1; j++) // only what Shuffle and Replant change: your mix and play settings stay
+            restore(j);
+        for (int j = kpath1; j <= kpath12; j++)
+            restore(j);
+        restore(kgrowth);
+        restore(kseed);
+        genome.update(p);
+        report = 1;
+    }
     void promote(Patch &p) {
+        remember(p);
+        past[(pastTop + kSteps - 1) % kSteps][kkeep] = 0;
         Patch child{};
         int b = int(p[kfocus]) - 1;
         genome.grow(child, b, genome.length(b));
@@ -258,6 +349,7 @@ class Sporez : public mpc::Plugin {
     Sporez() : mpc::Plugin(infoForHost()) {
         bank();
         std::fill(shown, shown + kLive, -1);
+        dice = unsigned(std::chrono::steady_clock::now().time_since_epoch().count()) | 1u;
     }
     // The display parameters are pictures: no value text (and nothing for a state comparison to trip over).
     bool formatValue(int index, float, std::string &out) override {
@@ -290,14 +382,27 @@ class Sporez : public mpc::Plugin {
             std::fill(bloom, bloom + 12, 0.f);
             std::fill(shown, shown + kLive, -1);
             liveQuiet = int(2 * sr);
-            if (p[kkeep]) {
-                p[kkeep] = 0;
-                set(kkeep, 0);
-            }
+            for (int j : {int(kkeep), int(kshuffle), int(kback)})
+                if (p[j]) {
+                    p[j] = 0;
+                    set(j, 0);
+                }
+            pastCount = 0;
+        }
+        if (program != currentProgram()) { // another preset: its own history starts here
+            program = currentProgram();
+            pastCount = 0;
         }
         genome.update(p);
         if (p[kkeep] > .5f)
             promote(p);
+        for (int j : {int(kshuffle), int(kback)}) // momentary: act, then let the button spring back
+            if (p[j] > .5f) {
+                p[j] = 0;
+                set(j, 0);
+                notifyHostParameterChanged(j);
+                j == kshuffle ? shuffle(p) : back(p);
+            }
         // A user-triggered seed pick uses the same bounded feedback principle as preset picks.
         if (report >= 0) {
             for (int j = 0; j < 16 && report < G1; j++, report++)

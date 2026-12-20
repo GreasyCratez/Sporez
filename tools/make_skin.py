@@ -266,7 +266,7 @@ def grow():
     left, mid, right = ids[0:4], ids[4:8], ids[8:12]      # Volume..Seed | Map..Replant | Release..Velocity
     cx, cy = 500, 318
     ys = [28, 166, 304, 442]
-    art.plate(bg, (16, 20, 218, 574)); art.plate(bg, (782, 20, 984, 574)); art.plate(bg, (1002, 104, 1262, 612))
+    art.plate(bg, (16, 20, 218, 568)); art.plate(bg, (782, 20, 984, 568)); art.plate(bg, (1002, 104, 1262, 612))
     bulb(cx, cy)
     for k, c in enumerate((243, 201, 159, 117)):
         arc_control(left[k], cx, cy, c, -1, (22, ys[k], 190, 124))
@@ -274,7 +274,11 @@ def grow():
         arc_control(right[k], cx, cy, c, 1, (788, ys[k], 190, 124))
     wm = art.wordmark(50)
     bg.alpha_composite(wm, (1132 - wm.width // 2, 4))
-    gc_mark.stamp(bg, 22, 584, 108, (48, 50, 54))
+    gc_mark.stamp(bg, cx - 40, 590, 80, (48, 50, 54))        # centred under the bulb, between the two buttons
+    for key, x0 in (("back", 16), ("shuffle", 782)):           # one under each side plate, mirrored round the bulb
+        for on in (True, False):
+            asset("%s_%s.png" % (key, "on" if on else "off"), lambda: art.action_button(key, on))
+        press(ID[key], x0, 576, 202, 48, key + "_on.png", key + "_off.png", 0, 0)
     x, w = 1008, 248
     chooser(mid[0], x, 110, w, 120)
     slider(mid[1], x, 236, w, 120)

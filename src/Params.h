@@ -1,7 +1,7 @@
 #pragma once
 #include "mpc_plugin.h"
 namespace sp {
-enum Param { kvolume, kgrowth, kwild, kseed, kroute, kfocus, krotate, kkeep, krelease, keffect, ktune, kvelocity, kpath1, kpath2, kpath3, kpath4, kpath5, kpath6, kpath7, kpath8, kpath9, kpath10, kpath11, kpath12, klayers, kstride, kpoly, kglide, kduration, kloop, ktilt, ktimekey, kattack, kdecay, ksustain, kfade, kmatk, kmdec, kmhold, kmvel, krate, kdepth, kbalance, kdelay, kshapeA, knoiseA, kcolor, kpitchA, kshapeB, knoiseB, kholdB, kpitchB, kcoarse, kratio, ksub, kblend, kindex, kfmEnv, kmixEnv, kdrive, kfreq, kres, kfilterEnv, kkey, ktype, ksplit, kbass, ktreble, kwet, kswell, ktail, kdamping, kchorus, kroom, kpan, kclip, kwheel, kpress, kbend, ksync, klayer1, klayer2, klayer3, klayer4, klayer5, klayer6, klayer7, klayer8, klayer9, klayer10, klayer11, klayer12, kviz1, kviz2, kviz3, kviz4, kviz5, kviz6, kviz7, kviz8, kviz9, kviz10, kviz11, kviz12, kpulse, Count };
+enum Param { kvolume, kgrowth, kwild, kseed, kroute, kfocus, krotate, kkeep, krelease, keffect, ktune, kvelocity, kpath1, kpath2, kpath3, kpath4, kpath5, kpath6, kpath7, kpath8, kpath9, kpath10, kpath11, kpath12, klayers, kstride, kpoly, kglide, kduration, kloop, ktilt, ktimekey, kattack, kdecay, ksustain, kfade, kmatk, kmdec, kmhold, kmvel, krate, kdepth, kbalance, kdelay, kshapeA, knoiseA, kcolor, kpitchA, kshapeB, knoiseB, kholdB, kpitchB, kcoarse, kratio, ksub, kblend, kindex, kfmEnv, kmixEnv, kdrive, kfreq, kres, kfilterEnv, kkey, ktype, ksplit, kbass, ktreble, kwet, kswell, ktail, kdamping, kchorus, kroom, kpan, kclip, kwheel, kpress, kbend, ksync, klayer1, klayer2, klayer3, klayer4, klayer5, klayer6, klayer7, klayer8, klayer9, klayer10, klayer11, klayer12, kviz1, kviz2, kviz3, kviz4, kviz5, kviz6, kviz7, kviz8, kviz9, kviz10, kviz11, kviz12, kpulse, kshuffle, kback, Count };
 constexpr int G0=kduration, G1=kclip+1;
 inline mpc::Param descriptor(int i) {
     switch(i) {
@@ -110,6 +110,8 @@ inline mpc::Param descriptor(int i) {
     case 102: return mpc::floatParam("viz11","Sprout 11",0,1,0,"",0);
     case 103: return mpc::floatParam("viz12","Sprout 12",0,1,0,"",0);
     case 104: return mpc::floatParam("pulse","Pulse",0,1,0,"",0);
+    case 105: return mpc::boolParam("shuffle","Shuffle",false);
+    case 106: return mpc::boolParam("back","Back",false);
     default: return {};
     }
 }

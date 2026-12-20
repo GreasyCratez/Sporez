@@ -469,6 +469,33 @@ def seed_button(on, w=238, h=64):
     return im
 
 
+@lru_cache(None)
+def action_button(kind, on, w=202, h=48):
+    """Shuffle (crossed arrows) or Back (a return arrow): an icon and a word, centred in a cream window."""
+    im = window(w, h, on)
+    word, f = kind, font(28)
+    tw = ImageDraw.Draw(im).textlength(word, font=f)
+    iw, gap, ss = 34, 12, 4
+    x0 = (w - iw - gap - tw) / 2
+    icon = Image.new("RGBA", (iw * ss, 26 * ss))
+    d = ImageDraw.Draw(icon)
+    green = (44, 110, 50, 255)
+    def line(*pts):
+        d.line([(x * ss, y * ss) for x, y in pts], green, 3 * ss, joint="curve")
+    def head(x, y, s):
+        d.polygon([(x * ss, y * ss), ((x - 9 * s) * ss, (y - 6) * ss), ((x - 9 * s) * ss, (y + 6) * ss)], green)
+    if kind == "shuffle":
+        line((1, 6), (9, 6), (21, 20), (27, 20))
+        line((1, 20), (9, 20), (21, 6), (27, 6))
+        head(34, 6, 1), head(34, 20, 1)
+    else:
+        line((8, 8), (24, 8), (29, 11), (30, 16), (27, 20), (13, 21))
+        head(1, 8, -1)
+    im.alpha_composite(icon.resize((iw, 26), Image.Resampling.LANCZOS), (round(x0), (h - 26) // 2 - 1))
+    text(im, (x0 + iw + gap, h / 2 - 1), word, 28, INK)
+    return im
+
+
 # ---- paper knobs (CONTOUR, TONE, FILTER) -------------------------------------------------------------------------
 KNOB_FRAMES, KNOB = 41, 72
 
